@@ -12,14 +12,7 @@ export class MirrorNodeClient {
     this.url = networkConfig.mirrorNodeUrl;
   }
 
-  async getAccountInfo(accountId: AccountId) {
-    const accountInfo = await fetch(`${this.url}/api/v1/accounts/${accountId}`, { method: "GET" });
-    const accountInfoJson = await accountInfo.json();
-    return accountInfoJson;
-  }
-}
-
-// Purpose: get token balances for an account
+  // Purpose: get token balances for an account
 // Returns: an array of MirrorNodeAccountTokenBalance
 async getAccountTokenBalances(accountId: AccountId) {
   // get token balances
@@ -31,13 +24,19 @@ async getAccountTokenBalances(accountId: AccountId) {
 
   // Because the mirror node API paginates results, we need to check if there are more results
   // If links.next is not null, then there are more results and we need to fetch them until links.next is null
-  let nextLink = tokenBalanceInfo.links.next;
+  let nextLink = tokenBalanceInfoJson.links.next;
   while(nextLink !== null) {
     const nextTokenBalanceInfo = await fetch(`${this.url}${nextLink}`,{method:"GET"});
     const nextTokenBalanceInfoJson = await nextTokenBalanceInfo.json();
     tokenBalances.push(...nextTokenBalanceInfoJson.tokens);
     nextLink = nextTokenBalanceInfoJson.links.next;
   }
+  return tokenBalances; 
+}
 
-  return tokenBalances;
+  async getAccountInfo(accountId: AccountId) {
+    const accountInfo = await fetch(`${this.url}/api/v1/accounts/${accountId}`, { method: "GET" });
+    const accountInfoJson = await accountInfo.json();
+    return accountInfoJson;
+  }
 }
