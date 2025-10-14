@@ -63,11 +63,7 @@ async getAccountTokenBalances(accountId: AccountId) {
   return tokenBalances; 
 }
 
-  async getAccountInfo(accountId: AccountId) {
-    const accountInfo = await fetch(`${this.url}/api/v1/accounts/${accountId}`, { method: "GET" });
-    const accountInfoJson = await accountInfo.json();
-    return accountInfoJson;
-  }
+
 
   // Purpose: get NFT info for an account
   // Returns an array of NFTInfo
@@ -129,6 +125,19 @@ async getAccountTokenBalances(accountId: AccountId) {
         nftSerialNumbers: tokenIdToSerialNumbers.get(token.token_id)
       }
    });  
+  }
+
+  async getAccountInfo(accountId: AccountId) {
+    const accountInfo = await fetch(`${this.url}/api/v1/accounts/${accountId}`, { method: "GET" });
+    const accountInfoJson = await accountInfo.json();
+    return accountInfoJson;
+  }
+
+  // Purpose check if an account is associated with a token
+  // Return true if the account is accociated with the token, false otherwise
+  async isAssociated(accountId: AccountId, tokenId: string) {
+    const accountTokenBalance = await this.getAccountTokenBalances(accountId);
+    return accountTokenBalance.some(token => token.token_id === tokenId);
   }
 
 }
